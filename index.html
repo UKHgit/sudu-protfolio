@@ -425,17 +425,8 @@ I am Sadali Sanjana, an Insurance Advisor at Union Assurance helping individuals
 
         <form
           id="contactForm"
-          name="consultation-inquiry"
-          method="POST"
-          action="/"
-          data-netlify="true"
-          netlify-honeypot="bot-field"
           class="lg:col-span-7 glass-card p-6 sm:p-8 rounded-2xl space-y-5"
         >
-          <input type="hidden" name="form-name" value="consultation-inquiry" />
-          <p class="hidden">
-            <label>Don’t fill this out if you’re human: <input name="bot-field" /></label>
-          </p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label for="senderName" class="block text-xs font-medium text-zinc-300 mb-1.5">Your Name</label>
@@ -663,6 +654,12 @@ I am Sadali Sanjana, an Insurance Advisor at Union Assurance helping individuals
 
     let currentView = 'home';
     let currentFilter = 'all';
+
+    // Where every form submission is sent.
+    const CONTACT_EMAIL = 'sadalisanjana01@gmail.com';
+    // Point this at your form backend when you have one (e.g. a Cloudflare Worker URL).
+    // Leave it empty to open the visitor's email app instead.
+    const CONTACT_ENDPOINT = '';
 
     function showToast(msg) {
       const toast = document.getElementById('toast');
@@ -949,18 +946,24 @@ I am Sadali Sanjana, an Insurance Advisor at Union Assurance helping individuals
         submitBtn.disabled = true;
         submitBtn.classList.add('opacity-70');
         try {
-          const response = await fetch(form.action, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: new URLSearchParams(formData).toString()
-          });
-          if (!response.ok) {
-            throw new Error(`Netlify form submission failed with status ${response.status}`);
+          if (CONTACT_ENDPOINT) {
+            const response = await fetch(CONTACT_ENDPOINT, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+              body: new URLSearchParams(formData).toString()
+            });
+            if (!response.ok) throw new Error(`Submission failed with status ${response.status}`);
+            form.reset();
+            showToast(`Thank you, ${name || 'friend'}! Your message was sent.`);
+          } else {
+            const entries = [...formData.entries()];
+            const subject = encodeURIComponent(`Consultation request — ${name || 'friend'}`);
+            const body = encodeURIComponent(entries.map(([k, v]) => `${k}: ${v}`).join('\r\n'));
+            window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+            showToast(`Thank you, ${name || 'friend'}! Opening your email app to finish.`);
           }
-          form.reset();
-          showToast(`Thank you, ${name || 'friend'}! Submitted to Netlify Forms.`);
         } catch (error) {
-          console.error('Netlify form submission failed.', error);
+          console.error('Submission failed.', error);
           showToast('We could not submit your inquiry. Please try again.');
         } finally {
           submitBtn.disabled = false;
