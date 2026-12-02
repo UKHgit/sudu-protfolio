@@ -425,6 +425,8 @@ I am Sadali Sanjana, an Insurance Advisor at Union Assurance helping individuals
 
         <form
           id="contactForm"
+          action="https://formspree.io/f/xrpqndybD"
+          method="POST"
           class="lg:col-span-7 glass-card p-6 sm:p-8 rounded-2xl space-y-5"
         >
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -443,8 +445,8 @@ I am Sadali Sanjana, an Insurance Advisor at Union Assurance helping individuals
               <label for="senderEmail" class="block text-xs font-medium text-zinc-300 mb-1.5">Phone or Email</label>
               <input
                 id="senderEmail"
-                name="contact"
-                type="text"
+                name="email"
+                type="email"
                 required
                 placeholder="077 XXX XXXX / email"
                 class="w-full px-4 py-2.5 rounded-xl bg-black/45 border border-white/15 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-orange-500"
@@ -458,6 +460,7 @@ I am Sadali Sanjana, an Insurance Advisor at Union Assurance helping individuals
               name="plan"
               class="w-full px-4 py-2.5 rounded-xl bg-black/65 border border-white/15 text-sm text-white focus:outline-none focus:border-orange-500"
             >
+              <option value="">Select a plan</option>
               <option value="Union Assurance FlexLife">Union Assurance FlexLife</option>
               <option value="Union Life Plus (with Health Riders)">Union Life Plus (with Health Riders)</option>
               <option value="Union Sisumaga Plus (Child Education)">Union Sisumaga Plus (Child Education)</option>
@@ -475,6 +478,9 @@ I am Sadali Sanjana, an Insurance Advisor at Union Assurance helping individuals
               class="w-full px-4 py-2.5 rounded-xl bg-black/45 border border-white/15 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-orange-500"
             ></textarea>
           </div>
+          <p class="hidden" aria-hidden="true">
+            <label for="_gotcha">Human? <input type="text" id="_gotcha" name="_gotcha" tabindex="-1" autocomplete="off" /></label>
+          </p>
           <div class="flex flex-wrap items-center justify-between gap-3">
             <button
               type="submit"
@@ -484,6 +490,7 @@ I am Sadali Sanjana, an Insurance Advisor at Union Assurance helping individuals
               <span>Request Consultation</span>
               <i data-lucide="send" class="w-4 h-4"></i>
             </button>
+            <p id="contactStatus" class="text-xs text-zinc-400" role="status" aria-live="polite"></p>
           </div>
         </form>
       </div>
@@ -941,35 +948,37 @@ I am Sadali Sanjana, an Insurance Advisor at Union Assurance helping individuals
         e.preventDefault();
         const form = e.target;
         const submitBtn = document.getElementById('contactSubmitBtn');
-        const name = document.getElementById('senderName').value.trim();
-        const formData = new FormData(form);
+        const status = document.getElementById('contactStatus');
         submitBtn.disabled = true;
         submitBtn.classList.add('opacity-70');
+        if (status) status.classList.add('text-emerald-400'), status.classList.remove('text-zinc-400');
         try {
-          if (CONTACT_ENDPOINT) {
-            const response = await fetch(CONTACT_ENDPOINT, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-              body: new URLSearchParams(formData).toString()
-            });
-            if (!response.ok) throw new Error(`Submission failed with status ${response.status}`);
-            form.reset();
-            showToast(`Thank you, ${name || 'friend'}! Your message was sent.`);
-          } else {
-            const entries = [...formData.entries()];
-            const subject = encodeURIComponent(`Consultation request — ${name || 'friend'}`);
-            const body = encodeURIComponent(entries.map(([k, v]) => `${k}: ${v}`).join('\r\n'));
-            window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
-            showToast(`Thank you, ${name || 'friend'}! Opening your email app to finish.`);
+          const response = await fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: { 'Accept': 'application/json' }
+          });
+          if (response.ok) {
+            window.location.href = '/thank-you.html';
+            return;
           }
+          const data = await response.json().catch(() => ({}));
+          const detail = (data.errors || []).map((e) => e.message).join(', ');
+          status.textContent = detail || 'Something went wrong. Please try again.';
+          status.classList.add('text-rose-300'), status.classList.remove('text-zinc-400', 'text-emerald-400');
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('opacity-70');
+          return;
         } catch (error) {
-          console.error('Submission failed.', error);
-          showToast('We could not submit your inquiry. Please try again.');
+          status.textContent = 'Network error. Please check your connection and try again.';
+          status.classList.add('text-rose-300'), status.classList.remove('text-zinc-400', 'text-emerald-400');
         } finally {
           submitBtn.disabled = false;
           submitBtn.classList.remove('opacity-70');
         }
       });
+
+
 
       if (window.lucide) lucide.createIcons();
     });

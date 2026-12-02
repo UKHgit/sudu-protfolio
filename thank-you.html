@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Message sent — Sadali Sanjana</title>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg-base: #060608;
+        --accent: #ea580c;
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg-base);
+        color: #f5f5f7;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .thank-you-glow {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(120% 90% at 18% 14%, rgba(234, 88, 12, 0.22), transparent 60%),
+          radial-gradient(100% 80% at 100% 90%, rgba(251, 146, 60, 0.14), transparent 60%);
+      }
+
+      .thank-you-card {
+        position: relative;
+        z-index: 5;
+        background:
+          linear-gradient(165deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow:
+          0 30px 60px rgba(0, 0, 0, 0.6),
+          inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        backdrop-filter: blur(8px);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col items-center justify-center p-8">
+    <div class="thank-you-glow" aria-hidden="true"></div>
+
+    <main class="thank-you-card w-full max-w-xl rounded-2xl p-8 sm:p-10 text-center">
+      <div class="mx-auto mb-6 w-16 h-16 rounded-full bg-orange-600/10 flex items-center justify-center">
+        <svg
+          class="w-8 h-8 text-orange-400"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M20 6 9 17l-5-5"
+          />
+        </svg>
+      </div>
+
+      <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
+        Thank you!
+      </h1>
+      <p class="mt-4 text-zinc-300 leading-relaxed">
+        Your message has been sent. I will get back to you soon.
+      </p>
+      <a
+        href="/"
+        class="mt-8 inline-flex items-center gap-2 px-6 py-3 rounded-full font-medium text-orange-600 bg-orange-500/10 border border-orange-500/30 hover:bg-orange-500/15 hover:border-orange-400/40 transition-colors"
+      >
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        Back to home
+      </a>
+    </main>
+  </body>
+</html>
