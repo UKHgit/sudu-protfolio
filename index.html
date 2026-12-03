@@ -7,7 +7,8 @@
   <title>Sadali Sanjana — Union Assurance Advisor</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+  <link rel="preload" as="image" href="Smooth_animation_between_two_images_ecf1948e-jpg-frames/ezgif-frame-001.jpg" fetchpriority="high" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet" />
   <style>
     :root {
@@ -53,12 +54,19 @@
       line-height: 1.6;
     }
 
+    a,
+    button {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     /* Fullscreen fixed smooth-scroll canvas */
     #stage {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
+      height: 100lvh;
       display: block;
       z-index: 0;
       pointer-events: none;
@@ -69,6 +77,8 @@
     .orange-glow-layer {
       position: fixed;
       inset: 0;
+      height: 100vh;
+      height: 100lvh;
       z-index: 1;
       pointer-events: none;
       background:
@@ -259,6 +269,7 @@
     /* Hero Section — Clean editorial composition matching screenshot */
     .hero {
       min-height: 100vh;
+      min-height: 100svh;
       display: flex;
       align-items: center;
       padding: 108px 0 72px;
@@ -458,6 +469,7 @@
     .pillar-card {
       padding: 24px;
       border-radius: var(--radius-md);
+      contain: layout style;
     }
 
     .pillar-icon {
@@ -497,6 +509,7 @@
       display: flex;
       flex-direction: column;
       gap: 13px;
+      contain: layout style;
     }
 
     .cred-badge {
@@ -603,6 +616,7 @@
       display: flex;
       flex-direction: column;
       padding: 14px;
+      contain: layout style;
     }
 
     .plan-card.hidden {
@@ -974,6 +988,19 @@
 
       .navbar {
         padding: 5px 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        justify-content: flex-start;
+      }
+
+      .navbar::-webkit-scrollbar {
+        display: none;
+      }
+
+      .glass {
+        backdrop-filter: blur(5px) saturate(115%);
+        -webkit-backdrop-filter: blur(5px) saturate(115%);
       }
 
       .nav-links {
@@ -1308,7 +1335,10 @@
           <!-- 1. Union Assurance FlexLife -->
           <article class="glass glass-interactive plan-card" data-category="comprehensive">
             <div class="plan-media">
-              <img src="assets/plan-flexlife.jpg" alt="Union Assurance FlexLife plan visual" loading="lazy" />
+              <picture>
+                <source srcset="assets/plan-flexlife.webp" type="image/webp" />
+                <img src="assets/plan-flexlife.jpg" alt="Union Assurance FlexLife plan visual" width="800" height="447" loading="lazy" decoding="async" />
+              </picture>
               <span class="plan-category-chip" data-i18n="p1_chip">All-in-One Flagship</span>
             </div>
             <div class="plan-body">
@@ -1331,7 +1361,10 @@
           <!-- 2. Union Life Plus -->
           <article class="glass glass-interactive plan-card" data-category="comprehensive">
             <div class="plan-media">
-              <img src="assets/plan-life-plus.jpg" alt="Union Life Plus family protection visual" loading="lazy" />
+              <picture>
+                <source srcset="assets/plan-life-plus.webp" type="image/webp" />
+                <img src="assets/plan-life-plus.jpg" alt="Union Life Plus family protection visual" width="800" height="447" loading="lazy" decoding="async" />
+              </picture>
               <span class="plan-category-chip" data-i18n="p2_chip">Protection &amp; Savings</span>
             </div>
             <div class="plan-body">
@@ -1354,7 +1387,10 @@
           <!-- 3. Union Assurance Premier Life -->
           <article class="glass glass-interactive plan-card" data-category="wealth">
             <div class="plan-media">
-              <img src="assets/plan-premier-life.jpg" alt="Union Assurance Premier Life wealth visual" loading="lazy" />
+              <picture>
+                <source srcset="assets/plan-premier-life.webp" type="image/webp" />
+                <img src="assets/plan-premier-life.jpg" alt="Union Assurance Premier Life wealth visual" width="800" height="447" loading="lazy" decoding="async" />
+              </picture>
               <span class="plan-category-chip" data-i18n="p3_chip">High-Value Wealth</span>
             </div>
             <div class="plan-body">
@@ -1377,7 +1413,10 @@
           <!-- 4. Union Sisumaga Plus -->
           <article class="glass glass-interactive plan-card" data-category="family">
             <div class="plan-media">
-              <img src="assets/plan-sisumaga.jpg" alt="Union Sisumaga Plus child education visual" loading="lazy" />
+              <picture>
+                <source srcset="assets/plan-sisumaga.webp" type="image/webp" />
+                <img src="assets/plan-sisumaga.jpg" alt="Union Sisumaga Plus child education visual" width="800" height="447" loading="lazy" decoding="async" />
+              </picture>
               <span class="plan-category-chip" data-i18n="p4_chip">Child Education</span>
             </div>
             <div class="plan-body">
@@ -1400,8 +1439,10 @@
           <!-- 5. Union Health 360 & Smart Health -->
           <article class="glass glass-interactive plan-card" data-category="family">
             <div class="plan-media">
-              <img src="assets/plan-health360.jpg" alt="Union Health 360 and Smart Health medical visual"
-                loading="lazy" />
+              <picture>
+                <source srcset="assets/plan-health360.webp" type="image/webp" />
+                <img src="assets/plan-health360.jpg" alt="Union Health 360 and Smart Health medical visual" width="800" height="447" loading="lazy" decoding="async" />
+              </picture>
               <span class="plan-category-chip" data-i18n="p5_chip">Health &amp; Medical</span>
             </div>
             <div class="plan-body">
@@ -1424,8 +1465,10 @@
           <!-- 6. Single Premium Advantage & Retirement -->
           <article class="glass glass-interactive plan-card" data-category="wealth">
             <div class="plan-media">
-              <img src="assets/plan-retirement.jpg" alt="Single Premium Advantage and Retirement visual"
-                loading="lazy" />
+              <picture>
+                <source srcset="assets/plan-retirement.webp" type="image/webp" />
+                <img src="assets/plan-retirement.jpg" alt="Single Premium Advantage and Retirement visual" width="800" height="447" loading="lazy" decoding="async" />
+              </picture>
               <span class="plan-category-chip" data-i18n="p6_chip">Retirement &amp; Lump Sum</span>
             </div>
             <div class="plan-body">
@@ -1601,7 +1644,7 @@
   </main>
 
   <script>
-    /* 1. Ultra-Smooth Scroll Frame Canvas (Mobile Focal Tracking Included) */
+    /* 1. Ultra-Smooth Scroll Frame Canvas (Mobile-Optimized + Progressive Keyframe Loader) */
     (() => {
       const FRAME_COUNT = 238;
       const FRAME_DIR = "Smooth_animation_between_two_images_ecf1948e-jpg-frames";
@@ -1629,9 +1672,17 @@
       }
 
       function resize() {
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = window.innerWidth;
-        height = window.innerHeight;
+        const nextW = window.innerWidth;
+        const nextH = window.innerHeight;
+        // Ignore minor vertical URL-bar collapse/expand changes on mobile touch scroll
+        if (width === nextW && nextW <= 720 && Math.abs(nextH - height) < 120) {
+          return;
+        }
+        dpr = nextW <= 720
+          ? Math.min(window.devicePixelRatio || 1, 1.5)
+          : Math.min(window.devicePixelRatio || 1, 2);
+        width = nextW;
+        height = nextH;
         canvas.width = Math.round(width * dpr);
         canvas.height = Math.round(height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1646,6 +1697,20 @@
         if (maxScroll <= 0) return 0;
         const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
         return progress * (FRAME_COUNT - 1);
+      }
+
+      function findNearestDown(index) {
+        for (let i = index; i >= 0; i--) {
+          if (ready[i]) return i;
+        }
+        return -1;
+      }
+
+      function findNearestUp(index) {
+        for (let i = index; i < FRAME_COUNT; i++) {
+          if (ready[i]) return i;
+        }
+        return -1;
       }
 
       function findNearestReady(index) {
@@ -1686,20 +1751,24 @@
         const clamped = Math.min(FRAME_COUNT - 1, Math.max(0, framePos));
         const baseIdx = Math.floor(clamped);
         const nextIdx = Math.min(FRAME_COUNT - 1, baseIdx + 1);
-        const frac = clamped - baseIdx;
         const frameRatio = clamped / (FRAME_COUNT - 1);
 
-        const readyBase = findNearestReady(baseIdx);
-        if (readyBase === -1) return;
+        const prevReady = findNearestDown(baseIdx);
+        const nextReady = findNearestUp(nextIdx);
+        const primary = prevReady !== -1 ? prevReady : nextReady;
+        if (primary === -1) return;
 
         ctx.globalAlpha = 1;
         ctx.fillStyle = "#07080a";
         ctx.fillRect(0, 0, width, height);
 
-        drawImageCover(frames[readyBase], 1, frameRatio);
+        drawImageCover(frames[primary], 1, frameRatio);
 
-        if (readyBase === baseIdx && nextIdx !== baseIdx && frac > 0.01 && ready[nextIdx]) {
-          drawImageCover(frames[nextIdx], frac, frameRatio);
+        if (prevReady !== -1 && nextReady !== -1 && nextReady > prevReady) {
+          const blend = (clamped - prevReady) / (nextReady - prevReady);
+          if (blend > 0.01) {
+            drawImageCover(frames[nextReady], Math.min(1, blend), frameRatio);
+          }
         }
 
         ctx.globalAlpha = 1;
@@ -1742,16 +1811,19 @@
         scheduleRender();
       }
 
-      function loadFrame(index) {
+      function loadFrame(index, priority = "low") {
         return new Promise((resolve) => {
           const img = new Image();
           img.decoding = "async";
+          if ("fetchPriority" in img) {
+            img.fetchPriority = priority;
+          }
           img.src = frameSrc(index);
 
           const finish = () => {
             frames[index] = img;
             ready[index] = 1;
-            if (Math.abs(index - currentFrame) < 2 || findNearestReady(Math.round(currentFrame)) === index) {
+            if (Math.abs(index - currentFrame) < 8 || findNearestReady(Math.round(currentFrame)) === index) {
               needsRedraw = true;
               scheduleRender();
             }
@@ -1769,23 +1841,61 @@
         });
       }
 
-      async function preloadAll() {
-        await loadFrame(0);
-        const CONCURRENCY = 12;
-        let nextIndex = 1;
+      function buildLoadPasses() {
+        const seen = new Uint8Array(FRAME_COUNT);
+        seen[0] = 1;
+        const passes = [];
 
+        // Pass 1: Keyframes every 8 frames + final frame for instant full-scroll scrubbing
+        const keyPass = [];
+        for (let i = 8; i < FRAME_COUNT; i += 8) {
+          seen[i] = 1;
+          keyPass.push(i);
+        }
+        if (!seen[FRAME_COUNT - 1]) {
+          seen[FRAME_COUNT - 1] = 1;
+          keyPass.push(FRAME_COUNT - 1);
+        }
+        passes.push({ indices: keyPass, priority: "high" });
+
+        // Pass 2..4: Progressive refinement (stride 4 -> stride 2 -> remaining frames)
+        for (const stride of [4, 2, 1]) {
+          const list = [];
+          for (let i = 1; i < FRAME_COUNT; i += stride) {
+            if (!seen[i]) {
+              seen[i] = 1;
+              list.push(i);
+            }
+          }
+          if (list.length) passes.push({ indices: list, priority: "low" });
+        }
+        return passes;
+      }
+
+      async function runBatch(indices, priority, concurrency) {
+        let cursor = 0;
         async function worker() {
-          while (nextIndex < FRAME_COUNT) {
-            const idx = nextIndex++;
-            await loadFrame(idx);
+          while (cursor < indices.length) {
+            const idx = indices[cursor++];
+            await loadFrame(idx, priority);
           }
         }
-
         const workers = [];
-        for (let i = 0; i < CONCURRENCY; i++) {
+        for (let i = 0; i < Math.min(concurrency, indices.length); i++) {
           workers.push(worker());
         }
         await Promise.all(workers);
+      }
+
+      async function preloadAll() {
+        await loadFrame(0, "high");
+        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        const isConstrained = Boolean(conn?.saveData) || window.innerWidth <= 720;
+        const concurrency = isConstrained ? 6 : 10;
+
+        for (const pass of buildLoadPasses()) {
+          await runBatch(pass.indices, pass.priority, concurrency);
+        }
       }
 
       window.addEventListener("scroll", onScroll, { passive: true });
