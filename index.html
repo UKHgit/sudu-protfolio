@@ -1143,6 +1143,312 @@
       }
     }
 
+    /* Floating AI Assistant Widget (Bottom-Right) */
+    .ai-fab {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px;
+      border-radius: var(--radius-pill);
+      color: #ffffff;
+      background: linear-gradient(145deg, rgba(16, 18, 24, 0.84) 0%, rgba(10, 12, 16, 0.72) 100%);
+      backdrop-filter: blur(10px) saturate(130%);
+      -webkit-backdrop-filter: blur(10px) saturate(130%);
+      border: 1px solid rgba(242, 101, 34, 0.55);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 24px rgba(242, 101, 34, 0.24);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .ai-fab:hover {
+      transform: translateY(-3px);
+      border-color: var(--ua-orange-bright);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.52), 0 0 32px rgba(242, 101, 34, 0.38);
+    }
+
+    .ai-fab-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--ua-orange-bright) 0%, var(--ua-orange) 100%);
+      box-shadow: 0 0 14px rgba(242, 101, 34, 0.65);
+      flex-shrink: 0;
+    }
+
+    .ai-fab-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.8);
+      flex-shrink: 0;
+    }
+
+    .ai-panel {
+      position: fixed;
+      right: 22px;
+      bottom: 84px;
+      z-index: 41;
+      width: min(390px, calc(100vw - 24px));
+      height: min(540px, 74dvh);
+      display: flex;
+      flex-direction: column;
+      border-radius: 22px;
+      background: linear-gradient(155deg, rgba(14, 16, 22, 0.86) 0%, rgba(9, 11, 15, 0.76) 100%);
+      backdrop-filter: blur(14px) saturate(128%);
+      -webkit-backdrop-filter: blur(14px) saturate(128%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 24px 60px rgba(0, 0, 0, 0.56), 0 0 36px rgba(242, 101, 34, 0.14);
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(16px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.24s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ai-panel.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .ai-header {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background: linear-gradient(135deg, rgba(242, 101, 34, 0.16), rgba(14, 16, 22, 0.4));
+    }
+
+    .ai-header-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .ai-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--ua-orange-bright) 0%, var(--ua-orange) 100%);
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .ai-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .ai-status {
+      font-size: 0.74rem;
+      color: var(--ua-peach);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ai-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ai-icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .ai-icon-btn:hover {
+      background: rgba(242, 101, 34, 0.22);
+      border-color: rgba(242, 101, 34, 0.5);
+      color: #ffffff;
+    }
+
+    .ai-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overscroll-behavior: contain;
+    }
+
+    .ai-msg {
+      max-width: 86%;
+      flex-shrink: 0;
+      padding: 11px 14px;
+      border-radius: 16px;
+      font-size: 0.87rem;
+      line-height: 1.55;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+    }
+
+    .ai-msg.bot {
+      align-self: flex-start;
+      color: #f1f5f9;
+      background: rgba(255, 255, 255, 0.075);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-bottom-left-radius: 4px;
+    }
+
+    .ai-msg.user {
+      align-self: flex-end;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--ua-orange-bright) 0%, var(--ua-orange) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-bottom-right-radius: 4px;
+      box-shadow: 0 6px 18px rgba(242, 101, 34, 0.26);
+    }
+
+    .ai-chips {
+      display: flex;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+      gap: 7px;
+      padding: 2px 0 4px;
+    }
+
+    .ai-chip {
+      font-family: inherit;
+      font-size: 0.76rem;
+      color: var(--ua-peach);
+      background: rgba(242, 101, 34, 0.14);
+      border: 1px solid rgba(242, 101, 34, 0.36);
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .ai-chip:hover {
+      background: rgba(242, 101, 34, 0.28);
+      border-color: var(--ua-orange-bright);
+      color: #ffffff;
+    }
+
+    .ai-streaming::after {
+      content: "";
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      margin-left: 3px;
+      vertical-align: -0.15em;
+      background: var(--ua-orange-bright);
+      animation: aiCaret 0.75s steps(2, start) infinite;
+    }
+
+    @keyframes aiCaret {
+      to {
+        opacity: 0;
+      }
+    }
+
+    .ai-input-bar {
+      padding: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(8, 10, 14, 0.55);
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .ai-input {
+      flex: 1;
+      resize: none;
+      max-height: 92px;
+      min-height: 40px;
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 1.4;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 9px 12px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .ai-input::placeholder {
+      color: rgba(226, 232, 240, 0.48);
+      font-size: 0.84rem;
+    }
+
+    .ai-input:focus {
+      border-color: var(--ua-orange);
+    }
+
+    .ai-send {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--ua-orange-bright) 0%, var(--ua-orange) 100%);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(242, 101, 34, 0.35);
+      transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+
+    .ai-send:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .ai-send:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 720px) {
+      .ai-fab {
+        right: 16px;
+        bottom: 16px;
+        padding: 10px 14px;
+        font-size: 0.82rem;
+      }
+
+      .ai-panel {
+        right: 12px;
+        left: 12px;
+        bottom: 72px;
+        width: auto;
+        height: min(500px, 72dvh);
+      }
+    }
+
     /* Footer */
     footer {
       padding: 28px 0 44px;
@@ -1909,6 +2215,50 @@
     </footer>
   </main>
 
+  <!-- Floating AI Assistant Widget -->
+  <button type="button" class="ai-fab" id="aiFab" aria-label="Open Sadali Sanjana AI Assistant" aria-expanded="false">
+    <span class="ai-fab-icon" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+        <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+        <path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z" />
+      </svg>
+    </span>
+    <span id="aiFabLabel">Ask Assistant</span>
+    <span class="ai-fab-dot" aria-hidden="true"></span>
+  </button>
+
+  <aside class="ai-panel" id="aiPanel" role="dialog" aria-label="Sadali Sanjana Insurance Assistant" aria-hidden="true">
+    <div class="ai-header">
+      <div class="ai-header-info">
+        <div class="ai-avatar" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+          </svg>
+        </div>
+        <div>
+          <div class="ai-title" id="aiTitle">Sadali’s Insurance Assistant</div>
+          <div class="ai-status" id="aiStatus">Online · Union Assurance Guide</div>
+        </div>
+      </div>
+      <div class="ai-header-actions">
+        <button type="button" class="ai-icon-btn" id="aiReset" title="New chat" aria-label="Start new chat">↻</button>
+        <button type="button" class="ai-icon-btn" id="aiClose" title="Close" aria-label="Close assistant">×</button>
+      </div>
+    </div>
+
+    <div class="ai-messages" id="aiMessages" aria-live="polite"></div>
+
+    <form class="ai-input-bar" id="aiForm">
+      <textarea class="ai-input" id="aiInput" rows="1" placeholder="Ask about plans, Sadali, or type in Singlish..." aria-label="Type your message"></textarea>
+      <button type="submit" class="ai-send" id="aiSend" aria-label="Send message">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M22 2L11 13" />
+          <path d="M22 2l-7 20-4-9-9-4 20-7z" />
+        </svg>
+      </button>
+    </form>
+  </aside>
+
   <script>
     /* 1. Ultra-Smooth Scroll Frame Canvas (Mobile-Optimized + Progressive Keyframe Loader) */
     (() => {
@@ -2533,6 +2883,9 @@
         if (window.__recalcScrollTarget) {
           requestAnimationFrame(() => window.__recalcScrollTarget());
         }
+        if (window.__updateChatLang) {
+          window.__updateChatLang(currentLang);
+        }
       }
 
       langButtons.forEach((btn) => {
@@ -2639,6 +2992,293 @@
       });
 
       applyLanguage(currentLang);
+    })();
+
+    /* 3. Sadali Sanjana AI Assistant Widget */
+    (() => {
+      const fab = document.getElementById("aiFab");
+      const fabLabel = document.getElementById("aiFabLabel");
+      const panel = document.getElementById("aiPanel");
+      const closeBtn = document.getElementById("aiClose");
+      const resetBtn = document.getElementById("aiReset");
+      const messagesEl = document.getElementById("aiMessages");
+      const form = document.getElementById("aiForm");
+      const input = document.getElementById("aiInput");
+      const sendBtn = document.getElementById("aiSend");
+      const titleEl = document.getElementById("aiTitle");
+      const statusEl = document.getElementById("aiStatus");
+
+      const UI_COPY = {
+        en: {
+          fab: "Ask Assistant",
+          title: "Sadali’s Insurance Assistant",
+          status: "Online · Union Assurance Guide",
+          placeholder: "Ask about plans, Sadali, or type in Singlish...",
+          greeting: "Ayubowan! Welcome to Sadali Sanjana’s portfolio. I can help you compare Union Assurance plans, learn about Sadali’s background, or guide you through this site. How can I assist you today?",
+          chips: [
+            "Which Union Assurance plan fits my family?",
+            "Tell me about Sadali Sanjana",
+            "How does Union Sisumaga Plus work?",
+            "How do I contact Sadali directly?"
+          ],
+          busy: "I’m having a quick connection hiccup. Please try again in a moment, or reach Sadali directly at 077 695 1973."
+        },
+        si: {
+          fab: "AI සහායක",
+          title: "සදලිගේ රක්ෂණ සහායක",
+          status: "සක්‍රීයයි · Union Assurance මඟපෙන්වීම",
+          placeholder: "සැලසුම්, සදලි ගැන හෝ Singlish වලින් අසන්න...",
+          greeting: "ආයුබෝවන්! සදලි සංජනාගේ වෙබ් අඩවියට සාදරයෙන් පිළිගනිමු. Union Assurance සැලසුම්, සදලිගේ අධ්‍යාපන පසුබිම හෝ මෙම වෙබ් අඩවිය භාවිතා කරන ආකාරය ගැන ඕනෑම දෙයක් මගෙන් අසන්න!",
+          chips: [
+            "පවුලට සුදුසුම සැලසුම කුමක්ද?",
+            "සදලි සංජනා ගැන විස්තර කියන්න",
+            "Union Sisumaga Plus ගැන දැනගන්න",
+            "සදලිව සම්බන්ධ කරගන්නේ කෙසේද?"
+          ],
+          busy: "මේ මොහොතේ කුඩා තාක්ෂණික ප්‍රමාදයක් ඇත. මොහොතකින් නැවත උත්සාහ කරන්න, නැතිනම් 077 695 1973 අංකයෙන් සදලි සමඟ කතා කරන්න."
+        }
+      };
+
+      let lang = document.documentElement.lang === "si" ? "si" : "en";
+      let history = [];
+      let isBusy = false;
+
+      function appendFormattedText(container, text) {
+        const parts = text.split(/(\*\*[^*]+\*\*)/g);
+        parts.forEach((part) => {
+          if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+            const strong = document.createElement("strong");
+            strong.textContent = part.slice(2, -2);
+            container.appendChild(strong);
+          } else {
+            container.appendChild(document.createTextNode(part));
+          }
+        });
+      }
+
+      function addBubble(role, text) {
+        const div = document.createElement("div");
+        div.className = `ai-msg ${role}`;
+        appendFormattedText(div, text);
+        messagesEl.appendChild(div);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        return div;
+      }
+
+      function renderStarter() {
+        messagesEl.innerHTML = "";
+        const copy = UI_COPY[lang];
+        addBubble("bot", copy.greeting);
+
+        const chipsWrap = document.createElement("div");
+        chipsWrap.className = "ai-chips";
+        copy.chips.forEach((label) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "ai-chip";
+          btn.textContent = label;
+          btn.addEventListener("click", () => {
+            chipsWrap.remove();
+            sendUserMessage(label);
+          });
+          chipsWrap.appendChild(btn);
+        });
+        messagesEl.appendChild(chipsWrap);
+      }
+
+      function applyCopy() {
+        const copy = UI_COPY[lang];
+        fabLabel.textContent = copy.fab;
+        titleEl.textContent = copy.title;
+        statusEl.textContent = copy.status;
+        input.placeholder = copy.placeholder;
+      }
+
+      window.__updateChatLang = (nextLang) => {
+        lang = nextLang === "si" ? "si" : "en";
+        applyCopy();
+        if (history.length === 0) {
+          renderStarter();
+        }
+      };
+
+      function handleActions(replyText) {
+        let cleaned = replyText;
+
+        const navMatch = cleaned.match(/\[NAV:(top|about|credentials|plans|faq|contact)\]/i);
+        if (navMatch) {
+          cleaned = cleaned.replace(navMatch[0], "");
+          const target = document.getElementById(navMatch[1].toLowerCase());
+          if (target) target.scrollIntoView({ behavior: "smooth" });
+        }
+
+        const langMatch = cleaned.match(/\[LANG:(en|si)\]/i);
+        if (langMatch) {
+          cleaned = cleaned.replace(langMatch[0], "");
+          const targetBtn = document.querySelector(`.lang-btn[data-lang="${langMatch[1].toLowerCase()}"]`);
+          if (targetBtn) targetBtn.click();
+        }
+
+        const planMatch = cleaned.match(/\[PLAN:([^\]]+)\]/i);
+        if (planMatch) {
+          cleaned = cleaned.replace(planMatch[0], "");
+          const planSelect = document.getElementById("planSelect");
+          if (planSelect) {
+            const wanted = planMatch[1].trim().toLowerCase();
+            for (const opt of planSelect.options) {
+              if (opt.value.toLowerCase().includes(wanted) || wanted.includes(opt.value.toLowerCase())) {
+                planSelect.value = opt.value;
+                break;
+              }
+            }
+          }
+          const contactEl = document.getElementById("contact");
+          if (contactEl) contactEl.scrollIntoView({ behavior: "smooth" });
+        }
+
+        return cleaned.trim();
+      }
+
+      function stripDisplayTags(text) {
+        return text
+          .replace(/\[(NAV|LANG|PLAN):[^\]]*\]?/gi, "")
+          .replace(/\s+\[(?:N|NA|NAV|L|LA|LAN|LANG|P|PL|PLA|PLAN)?$/i, "")
+          .trimEnd();
+      }
+
+      function renderBubbleContent(bubble, text) {
+        bubble.textContent = "";
+        appendFormattedText(bubble, text);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+
+      async function sendUserMessage(text) {
+        const trimmed = text.trim();
+        if (!trimmed || isBusy) return;
+
+        const existingChips = messagesEl.querySelector(".ai-chips");
+        if (existingChips) existingChips.remove();
+
+        isBusy = true;
+        sendBtn.disabled = true;
+        addBubble("user", trimmed);
+        history.push({ role: "user", text: trimmed });
+
+        const botBubble = addBubble("bot", "");
+        botBubble.classList.add("ai-streaming");
+        let rawReply = "";
+
+        try {
+          const resp = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ messages: history.slice(-8), lang })
+          });
+
+          const ct = (resp.headers.get("content-type") || "").toLowerCase();
+          if (!resp.ok || !resp.body || ct.includes("application/json")) {
+            const data = await resp.json().catch(() => ({}));
+            botBubble.classList.remove("ai-streaming");
+            if (data.reply) {
+              const cleanReply = handleActions(data.reply);
+              renderBubbleContent(botBubble, cleanReply);
+              history.push({ role: "assistant", text: cleanReply });
+            } else {
+              renderBubbleContent(botBubble, data.error || UI_COPY[lang].busy);
+            }
+            return;
+          }
+
+          const reader = resp.body.getReader();
+          const decoder = new TextDecoder();
+          let sseBuf = "";
+
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            sseBuf += decoder.decode(value, { stream: true });
+
+            let nlIdx;
+            while ((nlIdx = sseBuf.indexOf("\n")) !== -1) {
+              const line = sseBuf.slice(0, nlIdx).trim();
+              sseBuf = sseBuf.slice(nlIdx + 1);
+              if (!line.startsWith("data:")) continue;
+              const jsonStr = line.slice(5).trim();
+              if (!jsonStr) continue;
+              try {
+                const evt = JSON.parse(jsonStr);
+                if (evt.delta) {
+                  rawReply += evt.delta;
+                  renderBubbleContent(botBubble, stripDisplayTags(rawReply));
+                }
+              } catch {
+                // Ignore partial line
+              }
+            }
+          }
+
+          botBubble.classList.remove("ai-streaming");
+          const cleanReply = handleActions(rawReply);
+          if (cleanReply) {
+            renderBubbleContent(botBubble, cleanReply);
+            history.push({ role: "assistant", text: cleanReply });
+          } else {
+            renderBubbleContent(botBubble, UI_COPY[lang].busy);
+          }
+        } catch {
+          botBubble.classList.remove("ai-streaming");
+          renderBubbleContent(botBubble, rawReply ? handleActions(rawReply) : UI_COPY[lang].busy);
+        } finally {
+          isBusy = false;
+          sendBtn.disabled = false;
+        }
+      }
+
+      function togglePanel(open) {
+        const isOpen = typeof open === "boolean" ? open : !panel.classList.contains("open");
+        panel.classList.toggle("open", isOpen);
+        panel.setAttribute("aria-hidden", String(!isOpen));
+        fab.setAttribute("aria-expanded", String(isOpen));
+        if (isOpen) {
+          setTimeout(() => input.focus(), 120);
+        }
+      }
+
+      fab.addEventListener("click", () => togglePanel());
+      closeBtn.addEventListener("click", () => togglePanel(false));
+      resetBtn.addEventListener("click", () => {
+        history = [];
+        renderStarter();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && panel.classList.contains("open")) {
+          togglePanel(false);
+        }
+      });
+
+      input.addEventListener("input", () => {
+        input.style.height = "auto";
+        input.style.height = Math.min(input.scrollHeight, 92) + "px";
+      });
+
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          form.requestSubmit();
+        }
+      });
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = input.value;
+        input.value = "";
+        input.style.height = "auto";
+        sendUserMessage(val);
+      });
+
+      applyCopy();
+      renderStarter();
     })();
   </script>
 </body>
