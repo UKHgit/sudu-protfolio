@@ -1,0 +1,224 @@
+<style>
+  /* 1. Top Twinkling Christmas Lights */
+  #xmas-lights {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 36px;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    pointer-events: none;
+    z-index: 9999;
+    overflow: hidden;
+  }
+
+  #xmas-lights::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: rgba(20, 83, 45, 0.55);
+  }
+
+  .xmas-bulb {
+    width: 11px;
+    height: 15px;
+    border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+    margin-top: 5px;
+    position: relative;
+    animation: xmasTwinkle 1.6s infinite ease-in-out alternate;
+  }
+
+  .xmas-bulb::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 3px;
+    width: 5px;
+    height: 4px;
+    background: #1e293b;
+    border-radius: 2px 2px 0 0;
+  }
+
+  .bulb-red {
+    background: #ef4444;
+    box-shadow: 0 0 12px 3px rgba(239, 68, 68, 0.75);
+    animation-delay: 0s;
+  }
+  .bulb-gold {
+    background: #facc15;
+    box-shadow: 0 0 12px 3px rgba(250, 204, 21, 0.75);
+    animation-delay: 0.4s;
+  }
+  .bulb-green {
+    background: #22c55e;
+    box-shadow: 0 0 12px 3px rgba(34, 197, 94, 0.75);
+    animation-delay: 0.8s;
+  }
+  .bulb-blue {
+    background: #38bdf8;
+    box-shadow: 0 0 12px 3px rgba(56, 189, 248, 0.75);
+    animation-delay: 1.2s;
+  }
+
+  @keyframes xmasTwinkle {
+    0% { opacity: 0.45; transform: scale(0.92); }
+    100% { opacity: 1; transform: scale(1.08); }
+  }
+
+  /* 2. Snow Canvas */
+  #snow-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9998;
+  }
+
+  /* 3. Festive Merry Christmas Badge */
+  #holiday-badge {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 18px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(127, 29, 29, 0.92), rgba(15, 23, 42, 0.92));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1.5px solid rgba(250, 204, 21, 0.65);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    color: #fff;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13.5px;
+    font-weight: 600;
+    animation: badgeFadeIn 0.6s ease-out;
+  }
+
+  #holiday-badge .badge-gold {
+    color: #fde047;
+  }
+
+  #holiday-badge button {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+    font-size: 17px;
+    line-height: 1;
+    padding: 0 0 0 4px;
+  }
+
+  #holiday-badge button:hover {
+    color: #fff;
+  }
+
+  @keyframes badgeFadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+
+<div id="xmas-lights"></div>
+<canvas id="snow-canvas"></canvas>
+
+<div id="holiday-badge">
+  <span>🎄</span>
+  <span>Merry Christmas &amp; <span class="badge-gold">Happy Holidays ✨</span></span>
+  <button onclick="this.parentElement.remove()" aria-label="Close">×</button>
+</div>
+
+<script>
+  (() => {
+    // Build Top Christmas Lights
+    const lightsWrap = document.getElementById('xmas-lights');
+    if (lightsWrap) {
+      const colors = ['bulb-red', 'bulb-gold', 'bulb-green', 'bulb-blue'];
+      const bulbCount = Math.max(16, Math.floor(window.innerWidth / 48));
+      for (let i = 0; i < bulbCount; i++) {
+        const b = document.createElement('span');
+        b.className = `xmas-bulb ${colors[i % colors.length]}`;
+        lightsWrap.appendChild(b);
+      }
+    }
+
+    // Build Visible Snowflakes + Glowing Snow
+    const canvas = document.getElementById('snow-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let w, h;
+    const flakes = [];
+    const glyphs = ['❄', '❅', '❆'];
+
+    const resize = () => {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    };
+    window.addEventListener('resize', resize);
+    resize();
+
+    const count = Math.min(85, Math.max(45, Math.floor(w / 16)));
+    for (let i = 0; i < count; i++) {
+      const isGlyph = Math.random() < 0.45;
+      flakes.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        isGlyph,
+        glyph: glyphs[Math.floor(Math.random() * glyphs.length)],
+        size: isGlyph ? Math.random() * 12 + 12 : Math.random() * 3.5 + 2.5,
+        speed: Math.random() * 1.3 + 0.6,
+        drift: Math.random() * 0.8 - 0.4,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.02,
+        opacity: Math.random() * 0.45 + 0.5
+      });
+    }
+
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      for (const f of flakes) {
+        ctx.save();
+        ctx.globalAlpha = f.opacity;
+        ctx.shadowColor = 'rgba(14, 165, 233, 0.55)';
+        ctx.shadowBlur = 8;
+
+        if (f.isGlyph) {
+          ctx.translate(f.x, f.y);
+          ctx.rotate(f.angle);
+          ctx.font = `${f.size}px sans-serif`;
+          ctx.fillStyle = '#e0f2fe';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(f.glyph, 0, 0);
+          f.angle += f.spin;
+        } else {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2);
+          ctx.fillStyle = '#f0f9ff';
+          ctx.fill();
+        }
+        ctx.restore();
+
+        f.y += f.speed;
+        f.x += f.drift + Math.sin(f.y * 0.012) * 0.45;
+
+        if (f.y > h + 20) {
+          f.y = -20;
+          f.x = Math.random() * w;
+        }
+        if (f.x > w + 20) f.x = -20;
+        if (f.x < -20) f.x = w + 20;
+      }
+      requestAnimationFrame(draw);
+    };
+    draw();
+  })();
+</script>
