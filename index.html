@@ -3283,4 +3283,25 @@
   </script>
 </body>
 
+''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+  <!-- Seasonal Decor Loader (file eka nathnam kisima deyak wenne na) -->
+<script>
+  fetch('/christmas-decor.html')
+    .then(res => res.ok ? res.text() : '')
+    .then(html => {
+      if (!html) return;
+      const box = document.createElement('div');
+      box.id = 'seasonal-decor-root';
+      box.innerHTML = html;
+      document.body.appendChild(box);
+      box.querySelectorAll('script').forEach(oldScript => {
+        const s = document.createElement('script');
+        s.textContent = oldScript.textContent;
+        document.body.appendChild(s);
+      });
+    })
+    .catch(() => {});
+</script>
+
+  
 </html>
