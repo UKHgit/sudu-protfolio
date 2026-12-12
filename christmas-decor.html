@@ -5,7 +5,7 @@
     top: 0;
     left: 0;
     width: 100%;
-    height: 52px;
+    height: 48px;
     display: flex;
     align-items: flex-start;
     pointer-events: none;
@@ -16,7 +16,7 @@
   .xmas-swag {
     position: relative;
     flex: 1 1 0;
-    height: 52px;
+    height: 48px;
   }
 
   .xmas-wire {
@@ -24,19 +24,19 @@
     top: 0;
     left: 0;
     width: 100%;
-    height: 24px;
+    height: 22px;
     overflow: visible;
   }
 
   .xmas-wire path {
     fill: none;
-    stroke: rgba(20, 83, 45, 0.75);
+    stroke: rgba(20, 83, 45, 0.8);
     stroke-width: 2;
   }
 
   .xmas-drop {
     position: absolute;
-    top: 15px;
+    top: 11px;
     left: 50%;
     transform: translateX(-50%);
     display: flex;
@@ -48,42 +48,42 @@
 
   .xmas-cord {
     width: 1.5px;
-    height: 7px;
+    height: 6px;
     background: #1e293b;
   }
 
   .xmas-socket {
-    width: 6px;
-    height: 5px;
+    width: 5px;
+    height: 4px;
     background: #1e293b;
     border-radius: 2px 2px 0 0;
   }
 
   .xmas-bulb {
-    width: 11px;
-    height: 15px;
+    width: 10px;
+    height: 14px;
     border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
     animation: xmasTwinkle 1.6s infinite ease-in-out alternate;
   }
 
   .bulb-red {
     background: #ef4444;
-    box-shadow: 0 2px 12px 3px rgba(239, 68, 68, 0.75);
+    box-shadow: 0 2px 10px 2px rgba(239, 68, 68, 0.75);
     animation-delay: 0s;
   }
   .bulb-gold {
     background: #facc15;
-    box-shadow: 0 2px 12px 3px rgba(250, 204, 21, 0.75);
+    box-shadow: 0 2px 10px 2px rgba(250, 204, 21, 0.75);
     animation-delay: 0.4s;
   }
   .bulb-green {
     background: #22c55e;
-    box-shadow: 0 2px 12px 3px rgba(34, 197, 94, 0.75);
+    box-shadow: 0 2px 10px 2px rgba(34, 197, 94, 0.75);
     animation-delay: 0.8s;
   }
   .bulb-blue {
     background: #38bdf8;
-    box-shadow: 0 2px 12px 3px rgba(56, 189, 248, 0.75);
+    box-shadow: 0 2px 10px 2px rgba(56, 189, 248, 0.75);
     animation-delay: 1.2s;
   }
 
@@ -95,6 +95,30 @@
   @keyframes xmasSway {
     0% { transform: translateX(-50%) rotate(-3deg); }
     100% { transform: translateX(-50%) rotate(3deg); }
+  }
+
+  /* Mobile (iPhone SE2 / small screens) adjustments */
+  @media (max-width: 640px) {
+    #xmas-lights, .xmas-swag {
+      height: 40px;
+    }
+    .xmas-wire {
+      height: 18px;
+    }
+    .xmas-drop {
+      top: 9px;
+    }
+    .xmas-bulb {
+      width: 8px;
+      height: 11px;
+    }
+    #holiday-badge {
+      bottom: 12px !important;
+      left: 12px !important;
+      padding: 7px 12px !important;
+      font-size: 11.5px !important;
+      gap: 6px !important;
+    }
   }
 
   /* 2. Snow Canvas */
@@ -176,19 +200,22 @@
       lastWidth = w;
 
       lightsWrap.innerHTML = '';
-      // Phone ekedi ~4-5, PC ekedi ~16-20 bulbs
-      const count = Math.max(4, Math.floor(w / 76));
+      // Mobile (e.g. iPhone SE2 375px): ~9 bulbs | PC (1440px): ~24 bulbs
+      const spacing = w <= 640 ? 42 : 60;
+      const count = Math.max(8, Math.round(w / spacing));
 
       for (let i = 0; i < count; i++) {
         const swag = document.createElement('div');
         swag.className = 'xmas-swag';
 
-        const cordExtra = i % 2 === 0 ? 6 : 11;
+        const cordExtra = w <= 640
+          ? (i % 2 === 0 ? 4 : 7)
+          : (i % 2 === 0 ? 6 : 11);
         const swayDelay = ((i % 4) * 0.4).toFixed(1);
 
         swag.innerHTML = `
-          <svg class="xmas-wire" viewBox="0 0 100 24" preserveAspectRatio="none">
-            <path d="M0,2 Q50,24 100,2" />
+          <svg class="xmas-wire" viewBox="0 0 100 22" preserveAspectRatio="none">
+            <path d="M0,2 Q50,22 100,2" />
           </svg>
           <div class="xmas-drop" style="animation-delay: ${swayDelay}s;">
             <span class="xmas-cord" style="height: ${cordExtra}px;"></span>
@@ -203,7 +230,7 @@
     renderLights();
     window.addEventListener('resize', renderLights);
 
-    // Gentle, Reduced Snowfall
+    // Gentle Snowfall
     const canvas = document.getElementById('snow-canvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -218,7 +245,6 @@
     window.addEventListener('resize', resizeSnow);
     resizeSnow();
 
-    // Reduced flake count (Phone ~16, PC ~36)
     const count = Math.min(36, Math.max(16, Math.floor(w / 38)));
     for (let i = 0; i < count; i++) {
       const isGlyph = Math.random() < 0.45;
