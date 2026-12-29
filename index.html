@@ -3281,6 +3281,671 @@
       renderStarter();
     })();
   </script>
+
+
+
+
+
+
+
+  
+
+  .........................................................................................................................................
+  <!-- New Year 2027 Interactive Letter-Rocket Fireworks -->
+<style>
+  #ny-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9998;
+  }
+
+  #ny-badge {
+    position: fixed;
+    bottom: 18px;
+    left: 18px;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 15px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(8, 43, 99, 0.90), rgba(15, 23, 42, 0.92));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(245, 200, 66, 0.6);
+    box-shadow: 0 8px 26px rgba(8, 43, 99, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    color: #f8fafc;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: 0.2px;
+    animation: nyFadeIn 0.7s ease-out;
+  }
+
+  #ny-badge .ny-icon { font-size: 14px; line-height: 1; }
+  #ny-badge .ny-gold { color: #facc15; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  #ny-badge .ny-close {
+    background: none;
+    border: none;
+    color: rgba(248, 250, 252, 0.65);
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    padding: 0 0 0 4px;
+    transition: color 0.2s ease;
+  }
+  #ny-badge .ny-close:hover { color: #fde047; }
+
+  @keyframes nyFadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 640px) {
+    #ny-badge {
+      bottom: 12px;
+      left: 12px;
+      padding: 7px 12px;
+      font-size: 11px;
+      gap: 7px;
+      max-width: calc(100vw - 96px);
+    }
+    #ny-badge .ny-icon { font-size: 12px; }
+  }
+</style>
+
+<canvas id="ny-canvas"></canvas>
+
+<div id="ny-badge" role="status" aria-live="polite">
+  <span class="ny-icon">🎆</span>
+  <span id="ny-text">Loading <span class="ny-gold">2027</span>...</span>
+  <button class="ny-close" onclick="this.parentElement.remove()" aria-label="Close">×</button>
+</div>
+
+<script>
+  (() => {
+    const canvas = document.getElementById('ny-canvas');
+    const nyText = document.getElementById('ny-text');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    let w = 0, h = 0;
+    const isMobile = () => w <= 640;
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Solid Vibrant Colors (one solid color per letter!)
+    const palettes = [
+      { main: [250, 204, 21],  glow: 'rgba(250, 204, 21, 0.78)' },  // Gold
+      { main: [244, 63, 94],   glow: 'rgba(244, 63, 94, 0.78)' },   // Ruby Red
+      { main: [56, 189, 248],  glow: 'rgba(56, 189, 248, 0.78)' },  // Cyan Blue
+      { main: [52, 211, 153],  glow: 'rgba(52, 211, 153, 0.78)' },  // Emerald Green
+      { main: [232, 121, 249], glow: 'rgba(232, 121, 249, 0.78)' }, // Magenta Pink
+      { main: [251, 146, 60],  glow: 'rgba(251, 146, 60, 0.78)' },  // Bright Orange
+      { main: [167, 139, 250], glow: 'rgba(167, 139, 250, 0.78)' }, // Royal Purple
+      { main: [248, 113, 113], glow: 'rgba(248, 113, 113, 0.78)' }, // Coral Red
+      { main: [45, 212, 191],  glow: 'rgba(45, 212, 191, 0.78)' },  // Turquoise
+      { main: [253, 224, 71],  glow: 'rgba(253, 224, 71, 0.78)' },  // Bright Yellow
+      { main: [96, 165, 250],  glow: 'rgba(96, 165, 250, 0.78)' },  // Sky Blue
+      { main: [244, 114, 182], glow: 'rgba(244, 114, 182, 0.78)' }  // Rose Pink
+    ];
+
+    const rgb = (arr, a) => `rgba(${arr[0]}, ${arr[1]}, ${arr[2]}, ${a.toFixed(3)})`;
+    const pickPal = () => palettes[Math.floor(Math.random() * palettes.length)];
+
+    const rockets = [];
+    const particles = [];
+    const flashes = [];
+    const textParticles = [];
+
+    // Sample pixel coordinates for a single letter on an offscreen canvas
+    const sampleSingleLetter = (ch, centerX, centerY, fontSize, fontStr) => {
+      const mobile = isMobile();
+      const boxW = Math.ceil(fontSize * 1.45);
+      const boxH = Math.ceil(fontSize * 1.45);
+      const off = document.createElement('canvas');
+      off.width = boxW;
+      off.height = boxH;
+
+      const octx = off.getContext('2d');
+      octx.font = fontStr;
+      octx.fillStyle = '#ffffff';
+      octx.textAlign = 'center';
+      octx.textBaseline = 'middle';
+      octx.fillText(ch, boxW / 2, boxH / 2);
+
+      const data = octx.getImageData(0, 0, boxW, boxH).data;
+      const step = mobile ? 3 : 4;
+      const pts = [];
+
+      for (let y = 0; y < boxH; y += step) {
+        for (let x = 0; x < boxW; x += step) {
+          if (data[(y * boxW + x) * 4 + 3] > 140) {
+            pts.push({
+              tx: centerX + (x - boxW / 2),
+              ty: centerY + (y - boxH / 2)
+            });
+          }
+        }
+      }
+
+      // Cap per-letter dots for crisp 60fps smoothness
+      const maxPerLetter = mobile ? 38 : 56;
+      if (pts.length > maxPerLetter) {
+        const stride = pts.length / maxPerLetter;
+        const reduced = [];
+        for (let i = 0; i < maxPerLetter; i++) {
+          reduced.push(pts[Math.floor(i * stride)]);
+        }
+        return reduced;
+      }
+      return pts;
+    };
+
+    // Launch one dedicated rocket FROM THE BOTTOM for EACH LETTER of "Happy New Year"
+    let letterShowActive = false;
+
+    const launchHappyNewYearShow = () => {
+      if (letterShowActive || textParticles.length > 20) return;
+      letterShowActive = true;
+
+      const mobile = isMobile();
+      const lines = w <= 540 ? ['Happy', 'New Year'] : ['Happy New Year'];
+      const maxTextWidth = Math.min(w * 0.88, 780);
+
+      // Compute crisp responsive font size
+      const measureCanvas = document.createElement('canvas');
+      const mctx = measureCanvas.getContext('2d');
+      let fontSize = lines.length > 1 ? Math.floor(maxTextWidth * 0.22) : Math.floor(maxTextWidth * 0.125);
+      fontSize = Math.max(32, Math.min(fontSize, mobile ? 56 : 76));
+
+      let fontStr = `900 ${fontSize}px system-ui, -apple-system, sans-serif`;
+      mctx.font = fontStr;
+      const widest = Math.max(...lines.map(l => mctx.measureText(l).width));
+      if (widest > maxTextWidth) {
+        fontSize = Math.floor(fontSize * (maxTextWidth / widest));
+        fontStr = `900 ${fontSize}px system-ui, -apple-system, sans-serif`;
+        mctx.font = fontStr;
+      }
+
+      const centerY = h * (mobile ? 0.25 : 0.24);
+      const lineGap = fontSize * 1.28;
+      const jobs = [];
+      let colorIdx = 0;
+
+      lines.forEach((line, lineIndex) => {
+        const lineWidth = mctx.measureText(line).width;
+        const startX = (w - lineWidth) / 2;
+        const ly = lines.length === 1
+          ? centerY
+          : centerY + (lineIndex - (lines.length - 1) / 2) * lineGap;
+
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === ' ') continue;
+
+          const prefixW = mctx.measureText(line.slice(0, i)).width;
+          const charW = mctx.measureText(ch).width;
+          const lx = startX + prefixW + charW / 2;
+
+          // Assign ONE solid color to this entire letter
+          const pal = palettes[colorIdx % palettes.length];
+          colorIdx++;
+
+          const pts = sampleSingleLetter(ch, lx, ly, fontSize, fontStr);
+          jobs.push({ lx, ly, pal, pts });
+        }
+      });
+
+      const staggerMs = mobile ? 95 : 105;
+      const flightTime = mobile ? 30 : 34;
+      const totalLaunchMs = jobs.length * staggerMs + (flightTime * 17);
+      const releaseAt = performance.now() + totalLaunchMs + 2800;
+
+      jobs.forEach((job, idx) => {
+        setTimeout(() => {
+          const startX = Math.max(16, Math.min(w - 16, job.lx + (Math.random() - 0.5) * 28));
+          const startY = h + 14;
+          const gravity = 0.095;
+          const vx = (job.lx - startX) / flightTime;
+          const vy = (job.ly - startY - 0.5 * gravity * flightTime * flightTime) / flightTime;
+
+          rockets.push({
+            x: startX,
+            y: startY,
+            vx,
+            vy,
+            gravity,
+            targetX: job.lx,
+            targetY: job.ly,
+            pal: job.pal,
+            type: 'letter',
+            letterJob: job,
+            releaseAt,
+            trail: [],
+            life: 0,
+            maxLife: flightTime
+          });
+        }, idx * staggerMs);
+      });
+
+      setTimeout(() => {
+        letterShowActive = false;
+      }, totalLaunchMs + 4200);
+    };
+
+    // Regular bottom-to-top fireworks rocket
+    const launchRocket = (targetX, targetY, customStartX) => {
+      const mobile = isMobile();
+      const pal = pickPal();
+      const tx = typeof targetX === 'number' ? targetX : w * (0.14 + Math.random() * 0.72);
+      const ty = typeof targetY === 'number'
+        ? Math.max(h * 0.09, Math.min(targetY, h * 0.68))
+        : h * (0.13 + Math.random() * 0.22);
+
+      const startX = typeof customStartX === 'number'
+        ? customStartX
+        : Math.max(20, Math.min(w - 20, tx + (Math.random() - 0.5) * (mobile ? 80 : 180)));
+      const startY = h + 10;
+
+      const flightTime = mobile ? 32 : 38;
+      const gravity = 0.09;
+      const vx = (tx - startX) / flightTime;
+      const vy = (ty - startY - 0.5 * gravity * flightTime * flightTime) / flightTime;
+
+      const types = ['willow', 'ring', 'chrysanthemum'];
+      const type = types[Math.floor(Math.random() * types.length)];
+
+      rockets.push({
+        x: startX,
+        y: startY,
+        vx,
+        vy,
+        gravity,
+        targetX: tx,
+        targetY: ty,
+        pal,
+        type,
+        trail: [],
+        life: 0,
+        maxLife: flightTime
+      });
+    };
+
+    const explode = (rk) => {
+      const { x, y, pal, type } = rk;
+      const mobile = isMobile();
+
+      // Letter firework explosion -> bursts outward, then snaps into THAT SINGLE COLOR letter
+      if (type === 'letter') {
+        const job = rk.letterJob;
+
+        flashes.push({
+          x: job.lx,
+          y: job.ly,
+          r: 4,
+          maxR: mobile ? 42 : 58,
+          life: 1,
+          color: pal.main
+        });
+
+        // Decorative outward burst sparks in the same letter color
+        const sparkCount = mobile ? 10 : 14;
+        for (let i = 0; i < sparkCount; i++) {
+          const a = (Math.PI * 2 * i) / sparkCount + Math.random() * 0.25;
+          const spd = Math.random() * 2.4 + 1.2;
+          particles.push({
+            x: job.lx,
+            y: job.ly,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd,
+            gravity: 0.04,
+            drag: 0.94,
+            life: 0.9,
+            decay: 0.032,
+            r: 1.5,
+            color: pal.main,
+            glow: pal.glow,
+            trail: [],
+            maxTrail: 4,
+            twinkle: true
+          });
+        }
+
+        // Letter particles burst briefly from rocket detonation, then lock into the letter shape
+        for (let i = 0; i < job.pts.length; i++) {
+          const pt = job.pts[i];
+          const a = Math.random() * Math.PI * 2;
+          const spd = Math.random() * (mobile ? 2.6 : 3.4) + 0.8;
+          textParticles.push({
+            x: job.lx,
+            y: job.ly,
+            tx: pt.tx,
+            ty: pt.ty,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd,
+            r: mobile ? 1.65 : 2.0,
+            color: pal.main,      // STRICT single solid color for entire letter
+            glow: pal.glow,
+            age: 0,
+            burstFrames: 12,      // explode outward for 12 frames first
+            releaseAt: rk.releaseAt,
+            life: 1,
+            decay: Math.random() * 0.012 + 0.008
+          });
+        }
+        return;
+      }
+
+      // Regular firework explosion
+      flashes.push({
+        x, y,
+        r: 4,
+        maxR: mobile ? 55 : 85,
+        life: 1,
+        color: pal.main
+      });
+
+      if (type === 'willow') {
+        const count = mobile ? 32 : 52;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
+          const speed = Math.random() * (mobile ? 2.7 : 3.8) + 0.9;
+          particles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            gravity: 0.052,
+            drag: 0.968,
+            life: 1,
+            decay: Math.random() * 0.006 + 0.007,
+            r: Math.random() * 1.4 + 1.0,
+            color: pal.main,
+            glow: pal.glow,
+            trail: [],
+            maxTrail: mobile ? 9 : 12,
+            twinkle: true
+          });
+        }
+      } else if (type === 'ring') {
+        const count = mobile ? 26 : 42;
+        const speed = mobile ? 2.6 : 3.7;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count;
+          particles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            gravity: 0.032,
+            drag: 0.972,
+            life: 1,
+            decay: 0.011,
+            r: mobile ? 1.6 : 2.0,
+            color: pal.main,
+            glow: pal.glow,
+            trail: [],
+            maxTrail: mobile ? 6 : 8,
+            twinkle: false
+          });
+        }
+      } else {
+        const count = mobile ? 34 : 56;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.12;
+          const speed = (Math.random() * 0.7 + (mobile ? 2.5 : 3.5)) * (i % 2 === 0 ? 1 : 0.65);
+          particles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            gravity: 0.038,
+            drag: 0.972,
+            life: 1,
+            decay: Math.random() * 0.008 + 0.009,
+            r: Math.random() * 1.3 + 1.0,
+            color: pal.main,
+            glow: pal.glow,
+            trail: [],
+            maxTrail: mobile ? 7 : 10,
+            twinkle: Math.random() < 0.6
+          });
+        }
+      }
+    };
+
+    // Interactive Touch / Click Fireworks (non-blocking)
+    const onUserTap = (e) => {
+      if (e.target && e.target.closest && e.target.closest('button, a, input, select, textarea, label, #ny-badge')) {
+        return;
+      }
+      const x = e.clientX;
+      const y = e.clientY;
+      launchRocket(x, y, x + (Math.random() - 0.5) * 40);
+    };
+    window.addEventListener('pointerdown', onUserTap, { passive: true });
+
+    // Initial show: Launch "Happy New Year" letter rockets shortly after load, then periodically
+    setTimeout(launchHappyNewYearShow, 1800);
+
+    let launchTimer = setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      if (!letterShowActive) {
+        launchRocket();
+        if (Math.random() < 0.4) setTimeout(() => launchRocket(), 420);
+      }
+    }, 3600);
+
+    setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      launchHappyNewYearShow();
+    }, 20000);
+
+    // Main Render Loop (100% transparent background)
+    const draw = () => {
+      const now = performance.now();
+      ctx.clearRect(0, 0, w, h);
+
+      // Soft detonation flashes
+      ctx.shadowBlur = 0;
+      for (let i = flashes.length - 1; i >= 0; i--) {
+        const f = flashes[i];
+        f.life -= 0.06;
+        f.r += (f.maxR - f.r) * 0.25;
+        if (f.life <= 0) {
+          flashes.splice(i, 1);
+          continue;
+        }
+        const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+        grad.addColorStop(0, rgb(f.color, f.life * 0.45));
+        grad.addColorStop(0.5, rgb(f.color, f.life * 0.14));
+        grad.addColorStop(1, rgb(f.color, 0));
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Rockets shooting up from the bottom
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const rk = rockets[i];
+        rk.trail.push({ x: rk.x, y: rk.y });
+        if (rk.trail.length > 13) rk.trail.shift();
+
+        rk.x += rk.vx;
+        rk.y += rk.vy;
+        rk.vy += rk.gravity;
+        rk.life++;
+
+        if (rk.trail.length > 1) {
+          for (let j = 1; j < rk.trail.length; j++) {
+            const ratio = j / rk.trail.length;
+            ctx.beginPath();
+            ctx.moveTo(rk.trail[j - 1].x, rk.trail[j - 1].y);
+            ctx.lineTo(rk.trail[j].x, rk.trail[j].y);
+            ctx.strokeStyle = rgb(rk.pal.main, ratio * 0.82);
+            ctx.lineWidth = ratio * (rk.type === 'letter' ? 2.8 : 2.4);
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          }
+        }
+
+        ctx.beginPath();
+        ctx.arc(rk.x, rk.y, rk.type === 'letter' ? 2.7 : 2.3, 0, Math.PI * 2);
+        ctx.fillStyle = rgb(rk.pal.main, 1);
+        ctx.shadowColor = rk.pal.glow;
+        ctx.shadowBlur = 12;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        if (rk.life >= rk.maxLife) {
+          explode(rk);
+          rockets.splice(i, 1);
+        }
+      }
+
+      // Regular firework particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.trail.push({ x: p.x, y: p.y });
+        if (p.trail.length > p.maxTrail) p.trail.shift();
+
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.vx *= p.drag;
+        p.vy *= p.drag;
+        p.life -= p.decay;
+
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        const flicker = p.twinkle && p.life < 0.45
+          ? (Math.sin(p.life * 65 + i) * 0.45 + 0.55)
+          : 1;
+        const alpha = Math.max(0, p.life * flicker);
+
+        if (p.trail.length > 1) {
+          ctx.beginPath();
+          ctx.moveTo(p.trail[0].x, p.trail[0].y);
+          for (let j = 1; j < p.trail.length; j++) {
+            ctx.lineTo(p.trail[j].x, p.trail[j].y);
+          }
+          ctx.strokeStyle = rgb(p.color, alpha * 0.58);
+          ctx.lineWidth = p.r * (0.55 + p.life * 0.5);
+          ctx.lineCap = 'round';
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = rgb(p.color, Math.min(1, alpha));
+        ctx.shadowColor = p.glow;
+        ctx.shadowBlur = 8;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      // Per-letter particles (explode -> snap cleanly into single-color letter -> dissolve together)
+      for (let i = textParticles.length - 1; i >= 0; i--) {
+        const tp = textParticles[i];
+        tp.age++;
+
+        if (tp.age < tp.burstFrames) {
+          // Brief outward firework explosion from the rocket tip
+          tp.x += tp.vx;
+          tp.y += tp.vy;
+          tp.vx *= 0.88;
+          tp.vy *= 0.88;
+        } else if (now < tp.releaseAt) {
+          // Pull smoothly into exact letter shape and shimmer in its single color
+          tp.x += (tp.tx - tp.x) * 0.16;
+          tp.y += (tp.ty - tp.y) * 0.16;
+        } else {
+          // All letters dissolve gently downward together
+          tp.vy += 0.036;
+          tp.x += tp.vx * 0.25;
+          tp.y += tp.vy;
+          tp.life -= tp.decay;
+        }
+
+        if (tp.life <= 0) {
+          textParticles.splice(i, 1);
+          continue;
+        }
+
+        const shimmer = 0.78 + 0.22 * Math.sin(tp.age * 0.16 + i);
+        const alpha = Math.max(0, tp.life * shimmer);
+
+        ctx.beginPath();
+        ctx.arc(tp.x, tp.y, tp.r, 0, Math.PI * 2);
+        ctx.fillStyle = rgb(tp.color, alpha);
+        ctx.shadowColor = tp.glow;
+        ctx.shadowBlur = 9;
+        ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+
+      requestAnimationFrame(draw);
+    };
+    draw();
+
+    // Live Countdown to 2027 (auto-switches on Jan 1)
+    const target = new Date('2027-01-01T00:00:00').getTime();
+    let celebrated = false;
+
+    const updateCountdown = () => {
+      if (!nyText) return;
+      const diff = target - Date.now();
+
+      if (diff <= 0) {
+        nyText.innerHTML = 'Happy New Year <span class="ny-gold">2027!</span>';
+        if (!celebrated) {
+          celebrated = true;
+          clearInterval(launchTimer);
+          launchHappyNewYearShow();
+          launchTimer = setInterval(() => {
+            if (document.visibilityState !== 'visible') return;
+            if (!letterShowActive) {
+              launchRocket();
+              if (Math.random() < 0.55) setTimeout(() => launchRocket(), 380);
+            }
+          }, 2800);
+        }
+        return;
+      }
+
+      const d = Math.floor(diff / 86400000);
+      const hr = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      const pad = (n) => String(n).padStart(2, '0');
+
+      nyText.innerHTML = d > 0
+        ? `2027 in <span class="ny-gold">${d}d ${pad(hr)}h ${pad(m)}m ${pad(s)}s</span>`
+        : `2027 in <span class="ny-gold">${pad(hr)}:${pad(m)}:${pad(s)}</span>`;
+    };
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  })();
+</script>
+
+
+  
 </body>
 
 
