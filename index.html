@@ -3450,10 +3450,28 @@
       window.addEventListener('resize', resize, { passive: true });
       resize();
 
-      // Soft Web Audio API Firework Sound Synthesizer (no external files)
+      // Real Firework Audio (uses assets/firework-launch.mp3 & assets/firework-blast.mp3 if present)
+      // Automatically falls back to realistic crackle/whoosh synthesis (no drum/sine tone)
+      const REAL_LAUNCH_URL = 'assets/firework-launch.mp3';
+      const REAL_BLAST_URL = 'assets/firework-blast.mp3';
+
       let audioCtx = null;
       let noiseBuffer = null;
+      let realLaunchBuffer = null;
+      let realBlastBuffer = null;
+      let realAudioAttempted = false;
       let soundEnabled = true;
+
+      const loadRealBuffer = async (url) => {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) return null;
+          const arr = await res.arrayBuffer();
+          return await audioCtx.decodeAudioData(arr);
+        } catch (_) {
+          return null;
+        }
+      };
 
       const initAudio = () => {
         try {
@@ -3461,78 +3479,128 @@
             const AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return;
             audioCtx = new AC();
-            const len = audioCtx.sampleRate;
+            const len = Math.floor(audioCtx.sampleRate * 1.4);
             noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
             const data = noiseBuffer.getChannelData(0);
             for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
           }
           if (audioCtx.state === 'suspended') audioCtx.resume();
+          if (!realAudioAttempted && audioCtx) {
+            realAudioAttempted = true;
+            loadRealBuffer(REAL_LAUNCH_URL).then((buf) => { if (buf) realLaunchBuffer = buf; });
+            loadRealBuffer(REAL_BLAST_URL).then((buf) => { if (buf) realBlastBuffer = buf; });
+          }
         } catch (_) {}
       };
 
+      const playBuffer = (buffer, volume = 0.25, rateJitter = 0.08) => {
+        const src = audioCtx.createBufferSource();
+        src.buffer = buffer;
+        src.playbackRate.value = 1 + (Math.random() - 0.5) * rateJitter * 2;
+        const gain = audioCtx.createGain();
+        gain.gain.value = volume;
+        src.connect(gain);
+        gain.connect(audioCtx.destination);
+        src.start(0);
+      };
+
       const playLaunchSound = (soft = false) => {
-        if (!soundEnabled || !audioCtx || audioCtx.state !== 'running' || !noiseBuffer) return;
+        if (!soundEnabled || !audioCtx || audioCtx.state !== 'running') return;
         try {
+          if (realLaunchBuffer) {
+            playBuffer(realLaunchBuffer, soft ? 0.14 : 0.26, 0.07);
+            return;
+          }
+          if (!noiseBuffer) return;
           const now = audioCtx.currentTime;
           const src = audioCtx.createBufferSource();
           src.buffer = noiseBuffer;
 
-          const filter = audioCtx.createBiquadFilter();
-          filter.type = 'bandpass';
-          filter.Q.setValueAtTime(3.2, now);
-          filter.frequency.setValueAtTime(280, now);
-          filter.frequency.exponentialRampToValueAtTime(1150, now + 0.36);
+          // Airy ascending hiss (realistic rocket tail)
+          const hp = audioCtx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.setValueAtTime(600, now);
+
+          const bp = audioCtx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.Q.setValueAtTime(1.8, now);
+          bp.frequency.setValueAtTime(900, now);
+          bp.frequency.exponentialRampToValueAtTime(2400, now + 0.34);
 
           const gain = audioCtx.createGain();
-          const peak = soft ? 0.014 : 0.028;
+          const peak = soft ? 0.014 : 0.026;
           gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.linearRampToValueAtTime(peak, now + 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+          gain.gain.linearRampToValueAtTime(peak, now + 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
 
-          src.connect(filter);
-          filter.connect(gain);
+          src.connect(hp);
+          hp.connect(bp);
+          bp.connect(gain);
           gain.connect(audioCtx.destination);
-          src.start(now);
-          src.stop(now + 0.4);
+          src.start(now, Math.random() * 0.4, 0.45);
         } catch (_) {}
       };
 
       const playBlastSound = (soft = false) => {
-        if (!soundEnabled || !audioCtx || audioCtx.state !== 'running' || !noiseBuffer) return;
+        if (!soundEnabled || !audioCtx || audioCtx.state !== 'running') return;
         try {
+          if (realBlastBuffer) {
+            playBuffer(realBlastBuffer, soft ? 0.16 : 0.32, 0.09);
+            return;
+          }
+          if (!noiseBuffer) return;
           const now = audioCtx.currentTime;
 
-          const osc = audioCtx.createOscillator();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(soft ? 105 : 125, now);
-          osc.frequency.exponentialRampToValueAtTime(34, now + (soft ? 0.16 : 0.28));
+          // 1. Sharp crack pop (filtered noise transient — no drum sine wave)
+          const popSrc = audioCtx.createBufferSource();
+          popSrc.buffer = noiseBuffer;
+          const popFilter = audioCtx.createBiquadFilter();
+          popFilter.type = 'bandpass';
+          popFilter.Q.setValueAtTime(0.9, now);
+          popFilter.frequency.setValueAtTime(soft ? 1300 : 1800, now);
+          const popGain = audioCtx.createGain();
+          popGain.gain.setValueAtTime(0.0001, now);
+          popGain.gain.linearRampToValueAtTime(soft ? 0.045 : 0.09, now + 0.006);
+          popGain.gain.exponentialRampToValueAtTime(0.0001, now + (soft ? 0.09 : 0.14));
+          popSrc.connect(popFilter);
+          popFilter.connect(popGain);
+          popGain.connect(audioCtx.destination);
+          popSrc.start(now, Math.random() * 0.5, 0.16);
 
-          const oscGain = audioCtx.createGain();
-          oscGain.gain.setValueAtTime(soft ? 0.025 : 0.06, now);
-          oscGain.gain.exponentialRampToValueAtTime(0.0001, now + (soft ? 0.18 : 0.3));
+          // 2. Soft distant rumble tail (filtered air noise)
+          const tailSrc = audioCtx.createBufferSource();
+          tailSrc.buffer = noiseBuffer;
+          const tailFilter = audioCtx.createBiquadFilter();
+          tailFilter.type = 'lowpass';
+          tailFilter.frequency.setValueAtTime(soft ? 420 : 620, now);
+          tailFilter.frequency.exponentialRampToValueAtTime(140, now + (soft ? 0.36 : 0.65));
+          const tailGain = audioCtx.createGain();
+          tailGain.gain.setValueAtTime(soft ? 0.025 : 0.055, now + 0.01);
+          tailGain.gain.exponentialRampToValueAtTime(0.0001, now + (soft ? 0.38 : 0.7));
+          tailSrc.connect(tailFilter);
+          tailFilter.connect(tailGain);
+          tailGain.connect(audioCtx.destination);
+          tailSrc.start(now, Math.random() * 0.3, 0.75);
 
-          osc.connect(oscGain);
-          oscGain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.32);
-
-          const src = audioCtx.createBufferSource();
-          src.buffer = noiseBuffer;
-
-          const filter = audioCtx.createBiquadFilter();
-          filter.type = 'lowpass';
-          filter.frequency.setValueAtTime(soft ? 950 : 1400, now);
-          filter.frequency.exponentialRampToValueAtTime(220, now + (soft ? 0.26 : 0.45));
-
-          const gain = audioCtx.createGain();
-          gain.gain.setValueAtTime(soft ? 0.024 : 0.055, now);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + (soft ? 0.28 : 0.48));
-
-          src.connect(filter);
-          filter.connect(gain);
-          gain.connect(audioCtx.destination);
-          src.start(now);
-          src.stop(now + 0.5);
+          // 3. Multi-pop sizzling crackle sparks
+          const crackleCount = soft ? 3 : 6;
+          for (let i = 0; i < crackleCount; i++) {
+            const delay = 0.06 + i * (soft ? 0.05 : 0.075) + Math.random() * 0.04;
+            const cSrc = audioCtx.createBufferSource();
+            cSrc.buffer = noiseBuffer;
+            const cFilter = audioCtx.createBiquadFilter();
+            cFilter.type = 'highpass';
+            cFilter.frequency.setValueAtTime(2200 + Math.random() * 1400, now + delay);
+            const cGain = audioCtx.createGain();
+            const cPeak = (soft ? 0.012 : 0.024) * (1 - i / (crackleCount + 2));
+            cGain.gain.setValueAtTime(0.0001, now + delay);
+            cGain.gain.linearRampToValueAtTime(cPeak, now + delay + 0.004);
+            cGain.gain.exponentialRampToValueAtTime(0.0001, now + delay + 0.045);
+            cSrc.connect(cFilter);
+            cFilter.connect(cGain);
+            cGain.connect(audioCtx.destination);
+            cSrc.start(now + delay, Math.random() * 0.6, 0.055);
+          }
         } catch (_) {}
       };
 
